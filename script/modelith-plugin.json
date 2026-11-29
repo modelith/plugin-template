@@ -1,0 +1,14 @@
+{
+  "id": "com.example.trace-table",
+  "name": "Trace table",
+  "description": "Warns about elements that share a name, and exports what satisfies and verifies each requirement as CSV",
+  "version": "0.1.0",
+  "apiVersion": "0",
+  "runtime": "browser",
+  "license": "MIT",
+  "main": "main.js",
+  "permissions": ["model:read"],
+  "contributes": {
+    "exporters": [{ "id": "trace-csv", "label": "Trace table (CSV)", "extension": ".csv" }]
+  }
+}
