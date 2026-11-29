@@ -1,0 +1,39 @@
+name: Check
+
+# Tests the packaging tools and every plugin folder (a folder with modelith-plugin.json).
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          check-latest: true
+      - name: Test the packaging tools
+        run: node --test "tools/**/*.test.mjs"
+      - name: Test and package each plugin
+        run: |
+          for manifest in */modelith-plugin.json; do
+            dir=$(dirname "$manifest")
+            echo "::group::$dir"
+            # Install exactly the lockfile, without running install scripts
+            (cd "$dir" && npm ci --ignore-scripts && npm test)
+            node tools/package.mjs "$dir" "dist/$dir"
+            unzip -t "dist/$dir/plugin.zip"
+            echo "::endgroup::"
+          done

@@ -1,0 +1,29 @@
+# Check rules for Modelith. Modelith reads this file itself; nothing here runs as code.
+# Every field is described in https://github.com/modelith/modelith/blob/dev/docs/reference/check-rules.md
+rules:
+  # Every requirement needs something that satisfies it (`satisfy Req by Part;`).
+  - id: req-has-satisfier
+    severity: warning
+    message: 'Nothing satisfies the requirement "{name}"'
+    match:
+      kind: requirement def
+    require:
+      incoming: satisfy
+
+  # Every requirement needs a verification (`verify` inside a `verification def`).
+  - id: req-is-verified
+    severity: information
+    message: 'No verification checks the requirement "{name}"'
+    match:
+      kind: requirement def
+    require:
+      incoming: verify
+
+  # Part definitions are named in UpperCamelCase, such as `FuelPump`.
+  - id: part-def-name
+    severity: hint
+    message: '{kind} "{name}" should start with a capital letter and use only letters and digits'
+    match:
+      kind: part def
+    require:
+      name: "^[A-Z][A-Za-z0-9]*$"

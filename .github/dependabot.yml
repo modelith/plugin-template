@@ -1,0 +1,21 @@
+# Pull requests for dependency updates. Actions are pinned by SHA, so they are updated here too.
+# cooldown: versions published less than 7 days ago are not proposed (security updates are not delayed).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "chore(ci)"
+  - package-ecosystem: npm
+    directories: [/rules, /script]
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "chore(deps)"
+    open-pull-requests-limit: 5

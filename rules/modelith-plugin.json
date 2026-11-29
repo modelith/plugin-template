@@ -1,0 +1,10 @@
+{
+  "id": "com.example.trace-rules",
+  "name": "Traceability rules",
+  "description": "Checks that requirements are satisfied and verified, and that part names follow one style",
+  "version": "0.1.0",
+  "apiVersion": "0",
+  "runtime": "rules",
+  "license": "MIT",
+  "contributes": { "rules": ["rules.yaml"] }
+}

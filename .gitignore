@@ -147,3 +147,6 @@ vite.config.ts.timestamp-*
 
 # Turbo Repo
 .turbo
+
+# Modelith plugin: the bundled script plugin and release packages are built, not committed
+script/main.js
