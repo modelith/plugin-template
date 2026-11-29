@@ -1,0 +1,53 @@
+name: Release
+
+# Pushing a tag v<version> (the version in modelith-plugin.json) publishes a GitHub Release with
+# plugin.zip and registry-entry.json, ready to add to https://github.com/modelith/plugin-registry.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          check-latest: true
+      - name: Find the plugin folder
+        id: plugin
+        run: |
+          mapfile -t manifests < <(ls -- */modelith-plugin.json)
+          if [ "${#manifests[@]}" -ne 1 ]; then
+            echo "::error::A release needs exactly one plugin folder, found ${#manifests[@]} (${manifests[*]}). Delete the template folder you do not use."
+            exit 1
+          fi
+          echo "dir=$(dirname "${manifests[0]}")" >> "$GITHUB_OUTPUT"
+      - name: Test
+        working-directory: ${{ steps.plugin.outputs.dir }}
+        run: npm ci --ignore-scripts && npm test
+      - name: Package
+        env:
+          DIR: ${{ steps.plugin.outputs.dir }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          node tools/package.mjs "$DIR" dist --tag "$TAG" --repository "$GITHUB_REPOSITORY"
+          unzip -t dist/plugin.zip
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          prerelease=()
+          if [[ "$TAG" == *-* ]]; then prerelease=(--prerelease); fi
+          gh release create "$TAG" dist/plugin.zip dist/registry-entry.json \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --title "$TAG" "${prerelease[@]}" \
+            --notes "Add registry-entry.json to https://github.com/modelith/plugin-registry as plugins/<id>.json, or add its versions item to the existing file."
