@@ -150,3 +150,7 @@ vite.config.ts.timestamp-*
 
 # Modelith plugin: the bundled script plugin and release packages are built, not committed
 script/main.js
+
+# Mutation testing (.github/quality): reports and Stryker's working folder
+reports/
+.stryker-tmp/

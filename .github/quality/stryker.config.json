@@ -1,0 +1,31 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "_comment": "Run from the repository root: npm run --prefix .github/quality mutation. The tests read files across folders, so Stryker changes the files in place and puts them back (inPlace).",
+  "testRunner": "command",
+  "commandRunner": {
+    "command": "node .github/quality/stryker-tests.mjs"
+  },
+  "mutate": [
+    "tools/lib.mjs",
+    ".github/quality/rules-mutants.mjs",
+    "script/src/**/*.ts",
+    "!script/src/**/*.test.ts"
+  ],
+  "inPlace": true,
+  "concurrency": 1,
+  "reporters": [
+    "clear-text",
+    "progress",
+    "html",
+    "json"
+  ],
+  "htmlReporter": {
+    "fileName": "reports/mutation/index.html"
+  },
+  "jsonReporter": {
+    "fileName": "reports/mutation/mutation.json"
+  },
+  "tempDirName": ".stryker-tmp",
+  "cleanTempDir": "always",
+  "disableTypeChecks": false
+}

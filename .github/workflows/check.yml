@@ -24,9 +24,9 @@ jobs:
         with:
           node-version-file: .nvmrc
           check-latest: true
-      - name: Test the packaging tools
+      - name: Test the packaging tools and the mutation-testing tool
         # Ends with a coverage table (lines, branches and functions the tests ran). A low number does not fail the job
-        run: node --test --experimental-test-coverage --test-coverage-exclude="**/*.test.*" "tools/**/*.test.mjs"
+        run: node --test --experimental-test-coverage --test-coverage-exclude="**/*.test.*" "tools/**/*.test.mjs" ".github/quality/*.test.mjs"
       - name: Test and package each plugin
         run: |
           for manifest in */modelith-plugin.json; do
