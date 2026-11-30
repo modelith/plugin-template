@@ -53,6 +53,9 @@ What a rule means for a model (element kinds, regular expressions) is checked by
 | `src/*.test.ts` | Unit tests |
 | `test/main.test.mjs` | Runs the bundled `main.js` with fake messages, the way Modelith runs it |
 
+`npm test` ends with a coverage table: the share of lines, branches and functions in `src/` that the tests ran.
+It does not fail on a low number; use it to find code that no test reaches.
+
 Modelith runs the plugin as one classic script in a sandboxed worker, so `npm run build` bundles everything into `main.js`
 with esbuild. `main.js` is built, not committed.
 
@@ -83,7 +86,7 @@ To build the same files locally: `node tools/package.mjs <folder> dist --reposit
 
 ## This repository
 
-`tools/` makes the release files and has its own tests (`node --test "tools/**/*.test.mjs"`).
+`tools/` makes the release files and has its own tests (`node --test "tools/**/*.test.mjs"`; the `Check` workflow adds a coverage table).
 The `Check` workflow runs every test on pull requests.
 
 ## License

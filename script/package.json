@@ -6,7 +6,7 @@
     "build": "esbuild src/main.ts --bundle --format=iife --target=es2022 --outfile=main.js",
     "typecheck": "tsc --noEmit",
     "validate": "modelith-plugin validate .",
-    "test": "npm run typecheck && npm run build && npm run validate && node --test \"src/**/*.test.ts\" \"test/**/*.test.mjs\""
+    "test": "npm run typecheck && npm run build && npm run validate && node --test --experimental-test-coverage --test-coverage-exclude=\"**/*.test.*\" \"src/**/*.test.ts\" \"test/**/*.test.mjs\""
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
