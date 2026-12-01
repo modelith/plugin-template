@@ -1,0 +1,14 @@
+{
+  "name": "plugin-template-quality",
+  "private": true,
+  "type": "module",
+  "description": "Mutation testing for the tools and the script template (Stryker). Not part of a plugin: delete this folder if you do not want it.",
+  "scripts": {
+    "mutation": "cd ../.. && .github/quality/node_modules/.bin/stryker run .github/quality/stryker.config.json",
+    "mutation:rules": "cd ../.. && node .github/quality/mutate-rules.mjs rules reports/mutation/rules.json",
+    "bench": "cd ../.. && node .github/quality/bench.mjs"
+  },
+  "devDependencies": {
+    "@stryker-mutator/core": "10.1.1"
+  }
+}

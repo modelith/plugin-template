@@ -26,14 +26,21 @@ describe("traceCsv", () => {
     const brake = element("Brake", "part def");
     const frame = element("Frame", "part def");
     const test = element("BrakeTest", "verification def");
+    const ride = element("RideTest", "verification def");
     const model: ModelSnapshot = {
-      elements: [stop, carry, brake, frame, test],
-      relations: [relation("satisfy", brake, stop), relation("satisfy", frame, stop), relation("verify", test, stop), relation("derivation", carry, stop)],
+      elements: [stop, carry, brake, frame, test, ride],
+      relations: [
+        relation("satisfy", brake, stop),
+        relation("satisfy", frame, stop),
+        relation("verify", test, stop),
+        relation("verify", ride, stop),
+        relation("derivation", carry, stop),
+      ],
     };
     // Act
     const csv = traceCsv(model);
     // Assert
-    assert.equal(csv, `${HEADER}Stop,Brake; Frame,BrakeTest\r\nCarry,,\r\n`);
+    assert.equal(csv, `${HEADER}Stop,Brake; Frame,BrakeTest; RideTest\r\nCarry,,\r\n`);
   });
 
   test("a relation from an element that is not in the list shows its key", () => {

@@ -60,7 +60,31 @@ describe("main.js", () => {
     assert.equal(reply.type, "exported");
     assert.equal(reply.requestId, 4);
     assert.equal(reply.fileName.endsWith(manifest.contributes.exporters[0].extension), true);
+    assert.equal(reply.mediaType, "text/csv");
     assert.equal(Buffer.from(reply.base64, "base64").toString("utf8"), "﻿Requirement,Satisfied by,Verified by\r\nStop,Brake,\r\n");
+  });
+
+  test("exports just the header before Modelith sends a model", () => {
+    const send = startPlugin();
+    const [reply] = send({ type: "export", requestId: 1, exporter: manifest.contributes.exporters[0].id });
+    assert.equal(Buffer.from(reply.base64, "base64").toString("utf8"), "\uFEFFRequirement,Satisfied by,Verified by\r\n");
+  });
+
+  test("a change without the model (no model:read permission) gives no problems and an empty table", () => {
+    // Arrange
+    const send = startPlugin();
+    send({ type: "didChange", version: 1, text: "", model });
+    // Act
+    const [diagnostics] = send({ type: "didChange", version: 2, text: "" });
+    const [exported] = send({ type: "export", requestId: 2, exporter: manifest.contributes.exporters[0].id });
+    // Assert
+    assert.deepEqual(diagnostics, { type: "diagnostics", version: 2, items: [] });
+    assert.equal(Buffer.from(exported.base64, "base64").toString("utf8"), "\uFEFFRequirement,Satisfied by,Verified by\r\n");
+  });
+
+  test("a message it does not know gets no answer", () => {
+    const send = startPlugin();
+    assert.deepEqual(send({ type: "somethingNew" }), []);
   });
 
   test("an unknown exporter fails instead of staying silent", () => {

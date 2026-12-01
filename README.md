@@ -53,6 +53,9 @@ What a rule means for a model (element kinds, regular expressions) is checked by
 | `src/*.test.ts` | Unit tests |
 | `test/main.test.mjs` | Runs the bundled `main.js` with fake messages, the way Modelith runs it |
 
+`npm test` ends with a coverage table: the share of lines, branches and functions in `src/` that the tests ran.
+It does not fail on a low number; use it to find code that no test reaches.
+
 Modelith runs the plugin as one classic script in a sandboxed worker, so `npm run build` bundles everything into `main.js`
 with esbuild. `main.js` is built, not committed.
 
@@ -83,8 +86,24 @@ To build the same files locally: `node tools/package.mjs <folder> dist --reposit
 
 ## This repository
 
-`tools/` makes the release files and has its own tests (`node --test "tools/**/*.test.mjs"`).
+`tools/` makes the release files and has its own tests (`node --test "tools/**/*.test.mjs" ".github/quality/*.test.mjs"`; the `Check` workflow adds a coverage table).
 The `Check` workflow runs every test on pull requests.
+
+### Measuring the tests
+
+The tests are checked in four ways. The first two run in `Check` on every pull request; the last two take longer, so the `Quality` workflow runs them once a week (and by hand).
+Nothing fails on a low number: read the job summary to find what to improve.
+
+| What | How | Where |
+| --- | --- | --- |
+| Coverage: the share of code the tests run | Node's built-in coverage | `npm test` in `script/`, and the tools step of `Check` |
+| Property-based tests: rules that hold for many generated inputs | Seeded random inputs, no extra package | `script/src/properties.test.ts` |
+| Mutation testing: does a test fail when the code is changed a little? | [Stryker](https://stryker-mutator.io/) for `tools/` and `script/`; `.github/quality/mutate-rules.mjs` for the rule files, which Stryker cannot read | `npm run --prefix .github/quality mutation` and `mutation:rules`. Reports in `reports/mutation/` |
+| Performance: how long the code takes on models of 10, 100 and 1000 elements | `node:perf_hooks`, no extra package | `npm run --prefix .github/quality bench` |
+
+Install the tools once with `npm ci --prefix .github/quality`, and the plugin folder's packages with `npm ci` in that folder.
+Stryker changes the files in place and puts them back when it ends. If you stop it halfway, check `git status`.
+`.github/quality/` is not part of any plugin; delete it, and `.github/workflows/quality.yml`, if you do not want these checks.
 
 ## License
 

@@ -1,0 +1,83 @@
+name: Quality
+
+# Measures how good the tests are, and how fast the code is. It takes longer than Check, so it runs once a week and by hand.
+# Nothing here fails on a number (a survivor, a slow time); a run fails only when it cannot measure.
+#   - Mutation testing: changes the code a little at a time and counts the changes that no test notices ("survived").
+#     The tools and the script template use Stryker; the rules template uses .github/quality/mutate-rules.mjs.
+#   - Performance: times the tools and the script template on models of 10, 100 and 1000 elements.
+# The numbers go to the job summary; the mutation reports are kept as an artifact.
+on:
+  schedule:
+    - cron: "17 18 * * 0" # every Sunday at 18:17 UTC
+  workflow_dispatch:
+
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          check-latest: true
+      - name: Install
+        run: |
+          npm ci --prefix .github/quality --ignore-scripts --no-audit --no-fund
+          for manifest in */modelith-plugin.json; do
+            npm ci --prefix "$(dirname "$manifest")" --ignore-scripts --no-audit --no-fund
+          done
+      - name: Mutation testing (tools and script template, Stryker)
+        run: npm run --prefix .github/quality -s mutation
+      - name: Mutation testing (rules template)
+        if: hashFiles('rules/modelith-plugin.json') != ''
+        run: npm run --prefix .github/quality -s mutation:rules
+      - name: Performance
+        run: npm run --prefix .github/quality -s bench | tee bench.md
+      - name: Summarize
+        if: always()
+        run: |
+          {
+            echo "## Mutation testing"
+            echo
+            if [[ -f reports/mutation/mutation.json ]]; then
+              node -e '
+                const r = require(process.argv[1]);
+                console.log("| File | Score | Killed | Survived |\n| --- | ---: | ---: | ---: |");
+                for (const [file, { mutants }] of Object.entries(r.files)) {
+                  const n = (s) => mutants.filter((m) => m.status === s).length;
+                  const killed = n("Killed") + n("Timeout");
+                  const valid = killed + n("Survived") + n("NoCoverage");
+                  console.log(`| ${file} | ${valid ? ((100 * killed) / valid).toFixed(2) : "-"}% | ${killed} | ${n("Survived") + n("NoCoverage")} |`);
+                }
+              ' "$PWD/reports/mutation/mutation.json"
+            fi
+            if [[ -f reports/mutation/rules.json ]]; then
+              node -e '
+                const r = require(process.argv[1]);
+                console.log(`\nRules template: ${r.score}%`);
+                for (const m of r.results.filter((m) => m.status === "Survived")) console.log(`- survived: ${m.file}:${m.line} ${m.change}`);
+              ' "$PWD/reports/mutation/rules.json"
+            fi
+            if [[ -f bench.md ]]; then
+              echo
+              echo "## Performance"
+              echo
+              cat bench.md
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: mutation
+          path: reports/mutation/
+          if-no-files-found: ignore

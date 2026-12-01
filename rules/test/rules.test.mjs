@@ -38,9 +38,11 @@ describe("rules on test/model", () => {
     ]);
   });
 
-  test("part-def-name: a name that is not UpperCamelCase is reported", () => {
+  test("part-def-name: the names that are not UpperCamelCase are reported", () => {
     assert.deepEqual(found("part-def-name"), [
       { line: 8, severity: "hint", message: 'part def "brake_set" should start with a capital letter and use only letters and digits' },
+      { line: 9, severity: "hint", message: 'part def "headLight" should start with a capital letter and use only letters and digits' },
+      { line: 10, severity: "hint", message: 'part def "Rear_Light" should start with a capital letter and use only letters and digits' },
     ]);
   });
 
