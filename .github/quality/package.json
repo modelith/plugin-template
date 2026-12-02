@@ -2,13 +2,19 @@
   "name": "plugin-template-quality",
   "private": true,
   "type": "module",
-  "description": "Mutation testing for the tools and the script template (Stryker). Not part of a plugin: delete this folder if you do not want it.",
+  "description": "Mutation testing (Stryker), benchmarks and fuzzing (Jazzer.js) for the tools and the script template. Not part of a plugin: delete this folder if you do not want it.",
   "scripts": {
     "mutation": "cd ../.. && .github/quality/node_modules/.bin/stryker run .github/quality/stryker.config.json",
     "mutation:rules": "cd ../.. && node .github/quality/mutate-rules.mjs rules reports/mutation/rules.json",
-    "bench": "cd ../.. && node .github/quality/bench.mjs"
+    "bench": "cd ../.. && node .github/quality/bench.mjs",
+    "fuzz": "cd ../.. && node .github/quality/fuzz/run.mjs"
   },
   "devDependencies": {
-    "@stryker-mutator/core": "10.1.1"
+    "@jazzer.js/core": "4.0.0",
+    "@stryker-mutator/core": "10.1.1",
+    "esbuild": "0.28.2"
+  },
+  "overrides": {
+    "tar": "^8.0.5"
   }
 }
