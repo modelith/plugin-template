@@ -91,8 +91,8 @@ The `Check` workflow runs every test on pull requests.
 
 ### Measuring the tests
 
-The tests are checked in four ways. The first two run in `Check` on every pull request; the last two take longer, so the `Quality` workflow runs them once a week (and by hand).
-Nothing fails on a low number: read the job summary to find what to improve.
+The tests are checked in five ways. The first two run in `Check` on every pull request; the last three take longer, so the `Quality` workflow runs them once a week (and by hand).
+Nothing fails on a low number: read the job summary to find what to improve. Fuzzing is the exception: an input that breaks a target fails the run.
 
 | What | How | Where |
 | --- | --- | --- |
@@ -100,9 +100,12 @@ Nothing fails on a low number: read the job summary to find what to improve.
 | Property-based tests: rules that hold for many generated inputs | Seeded random inputs, no extra package | `script/src/properties.test.ts` |
 | Mutation testing: does a test fail when the code is changed a little? | [Stryker](https://stryker-mutator.io/) for `tools/` and `script/`; `.github/quality/mutate-rules.mjs` for the rule files, which Stryker cannot read | `npm run --prefix .github/quality mutation` and `mutation:rules`. Reports in `reports/mutation/` |
 | Performance: how long the code takes on models of 10, 100 and 1000 elements | `node:perf_hooks`, no extra package | `npm run --prefix .github/quality bench` |
+| Fuzzing: an input that breaks a rule, found by changing the input while watching the coverage | [Jazzer.js](https://github.com/CodeIntelligenceTesting/jazzer.js) on `.github/quality/fuzz/*.fuzz.*`: `zip` (an archive reads back to the same files) and `script` (`duplicateNames` and `traceCsv` on any model) | `npm run --prefix .github/quality fuzz -- [<seconds>]`. An input that breaks a target goes to `reports/fuzz/artifacts/` |
 
 Install the tools once with `npm ci --prefix .github/quality`, and the plugin folder's packages with `npm ci` in that folder.
 Stryker changes the files in place and puts them back when it ends. If you stop it halfway, check `git status`.
+The rules template has no fuzz target of its own: Modelith reads and runs the rules, and Modelith fuzzes that code.
+Jazzer.js pulls in `tar` 7, which has open advisories, so `.github/quality/package.json` moves it to `tar` 8 with `overrides`.
 `.github/quality/` is not part of any plugin; delete it, and `.github/workflows/quality.yml`, if you do not want these checks.
 
 ## License
