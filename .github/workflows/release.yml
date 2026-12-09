@@ -20,6 +20,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
+          package-manager-cache: false  # a release does not read caches that pull requests could fill
           node-version-file: .nvmrc
           check-latest: true
       - name: Find the plugin folder
