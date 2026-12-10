@@ -1,0 +1,45 @@
+name: Claude pull request
+
+# Opens a pull request from a claude/* branch as the Modelith Claude App, so
+# that a code owner can approve it. Started by a maintainer's credentials
+# (workflow_dispatch needs write access). The steps are in modelith/.github.
+on:
+  workflow_dispatch:
+    inputs:
+      head:
+        description: Branch to open the pull request from (claude/*)
+        required: true
+        type: string
+      base:
+        description: Branch to merge into (empty = default branch)
+        required: false
+        type: string
+        default: ""
+      title:
+        description: Pull request title
+        required: true
+        type: string
+      body:
+        description: Pull request body (Markdown)
+        required: true
+        type: string
+      draft:
+        description: Open as a draft
+        required: false
+        type: boolean
+        default: false
+
+permissions: {}
+
+jobs:
+  open:
+    uses: modelith/.github/.github/workflows/claude-pr.yml@main
+    with:
+      head: ${{ inputs.head }}
+      base: ${{ inputs.base }}
+      title: ${{ inputs.title }}
+      body: ${{ inputs.body }}
+      draft: ${{ inputs.draft }}
+      client-id: ${{ vars.CLAUDE_PR_APP_CLIENT_ID }}
+    secrets:
+      private-key: ${{ secrets.CLAUDE_PR_APP_PRIVATE_KEY }}
