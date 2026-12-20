@@ -9,7 +9,7 @@
     "test": "npm run typecheck && npm run build && npm run validate && node --test --experimental-test-coverage --test-coverage-exclude=\"**/*.test.*\" \"src/**/*.test.ts\" \"test/**/*.test.mjs\""
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "esbuild": "^0.28.2",
     "modelith-plugin-sdk": "0.2.0",
     "typescript": "^7.0.2"
