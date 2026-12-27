@@ -7,7 +7,7 @@
     "test": "npm run validate && node --test \"test/**/*.test.mjs\""
   },
   "devDependencies": {
-    "modelith-cli": "0.3.0-alpha.3",
+    "modelith-cli": "0.3.0-beta.1",
     "modelith-plugin-sdk": "0.2.0"
   }
 }
